@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>BandFit – Tu Entrenamiento</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c10;
+  --surface: #0e1319;
+  --card: #131920;
+  --card2: #171f28;
+  --border: #1e2835;
+  --border2: #253040;
+  --lime: #c8ff00;
+  --lime2: #a8d800;
+  --red: #ff4545;
+  --blue: #38b6ff;
+  --orange: #ff8c42;
+  --green: #3ecf72;
+  --purple: #a855f7;
+  --text: #e8edf5;
+  --muted: #5a6880;
+  --muted2: #8a9ab8;
+  --r: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:15px;scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* NAV */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(8,12,16,0.96);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:flex;z-index:100;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:4px;padding:10px 6px;
+  font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  color:var(--muted);border:none;background:none;cursor:pointer;
+  transition:color 0.2s;font-family:'Outfit',sans-serif;
+}
+.nav-btn.active{color:var(--lime);}
+.nav-icon{font-size:20px;}
+
+/* PAGES */
+.page{display:none;padding:0 0 90px;animation:fadeIn 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* HEADER */
+.header{
+  padding:50px 20px 24px;
+  background:linear-gradient(180deg,rgba(200,255,0,0.04) 0%, transparent 100%);
+  border-bottom:1px solid var(--border);
+  margin-bottom:20px;
+}
+.header-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--lime);margin-bottom:6px;opacity:0.8;
+}
+.header h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:48px;letter-spacing:2px;line-height:1;color:#fff;
+}
+.header h1 span{color:var(--lime);}
+.header-sub{color:var(--muted2);font-size:13px;margin-top:6px;}
+
+/* CARDS */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:18px;
+  margin:0 16px 14px;
+}
+.card-title{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;
+}
+.card-title span{
+  display:inline-block;
+  width:6px;height:6px;border-radius:50%;
+  margin-right:8px;vertical-align:middle;
+}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 14px;}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px 14px;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:60px;height:60px;border-radius:50%;
+  opacity:0.06;transform:translate(20px,-20px);
+}
+.stat-card.lime::before{background:var(--lime);}
+.stat-card.red::before{background:var(--red);}
+.stat-card.blue::before{background:var(--blue);}
+.stat-card.orange::before{background:var(--orange);}
+.stat-label{font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.stat-val{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:36px;line-height:1;color:#fff;
+}
+.stat-val.lime{color:var(--lime);}
+.stat-val.red{color:var(--red);}
+.stat-val.blue{color:var(--blue);}
+.stat-val.orange{color:var(--orange);}
+.stat-unit{font-family:'Outfit',sans-serif;font-size:12px;color:var(--muted);margin-left:2px;}
+
+/* PROGRESS BAR */
+.progress-wrap{margin-top:10px;}
+.progress-label-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;}
+.progress-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.8s cubic-bezier(0.34,1.56,0.64,1);}
+
+/* INPUTS */
+.input-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.input-label{font-size:12px;color:var(--muted2);font-weight:500;}
+.input-row{display:flex;gap:8px;}
+input[type=number],input[type=date],input[type=text],select{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:8px;padding:12px 14px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;
+  width:100%;outline:none;
+  transition:border-color 0.2s;
+  -webkit-appearance:none;
+}
+input:focus,select:focus{border-color:var(--lime);}
+select{cursor:pointer;}
+select option{background:var(--card2);}
+
+/* BUTTONS */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 20px;border-radius:10px;border:none;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.3px;
+}
+.btn-primary{background:var(--lime);color:#0a0f08;}
+.btn-primary:hover{background:var(--lime2);transform:translateY(-1px);}
+.btn-primary:active{transform:translateY(0);}
+.btn-ghost{background:var(--card2);color:var(--text);border:1px solid var(--border2);}
+.btn-ghost:hover{border-color:var(--border2);background:var(--card);}
+.btn-danger{background:rgba(255,69,69,0.12);color:var(--red);border:1px solid rgba(255,69,69,0.2);}
+.btn-full{width:100%;}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:8px;}
+
+/* BADGE */
+.badge{
+  display:inline-block;
+  padding:3px 10px;border-radius:20px;
+  font-size:10px;font-weight:600;letter-spacing:0.5px;
+  text-transform:uppercase;
+}
+.badge-lime{background:rgba(200,255,0,0.12);color:var(--lime);}
+.badge-red{background:rgba(255,69,69,0.12);color:var(--red);}
+.badge-blue{background:rgba(56,182,255,0.12);color:var(--blue);}
+.badge-orange{background:rgba(255,140,66,0.12);color:var(--orange);}
+.badge-green{background:rgba(62,207,114,0.12);color:var(--green);}
+.badge-purple{background:rgba(168,85,247,0.12);color:var(--purple);}
+
+/* EXERCISE ITEM */
+.ex-item{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px;border-radius:10px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid transparent;
+  margin-bottom:8px;transition:all 0.2s;
+  cursor:pointer;
+}
+.ex-item:hover{background:rgba(255,255,255,0.04);border-color:var(--border);}
+.ex-item.done{background:rgba(200,255,0,0.05);border-color:rgba(200,255,0,0.15);}
+.ex-check{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:2px;
+  font-size:12px;transition:all 0.2s;
+}
+.ex-item.done .ex-check{
+  background:var(--lime);border-color:var(--lime);color:#0a0f08;
+}
+.ex-info{flex:1;}
+.ex-name{font-weight:600;font-size:14px;margin-bottom:3px;}
+.ex-detail{font-size:11px;color:var(--muted2);}
+.ex-sets{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;color:var(--lime);
+  white-space:nowrap;font-weight:700;
+}
+.ex-band{
+  font-size:10px;padding:2px 8px;border-radius:12px;
+  font-weight:600;margin-top:4px;display:inline-block;
+}
+
+/* SECTION DIVIDER */
+.section-div{
+  display:flex;align-items:center;gap:12px;
+  margin:20px 16px 12px;
+}
+.section-div-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;
+}
+.section-div-line{flex:1;height:1px;background:var(--border);}
+
+/* HISTORY LIST */
+.hist-item{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+}
+.hist-item:last-child{border-bottom:none;}
+.hist-date{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;color:var(--muted);
+  min-width:52px;text-align:center;
+  line-height:1.4;
+}
+.hist-data{flex:1;}
+.hist-title{font-weight:600;font-size:14px;}
+.hist-sub{font-size:11px;color:var(--muted2);margin-top:2px;}
+.hist-val{
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;font-weight:700;
+  text-align:right;
+}
+
+/* CHART */
+.chart-wrap{
+  height:140px;position:relative;
+  padding:0 4px;
+}
+.chart-bars{
+  display:flex;align-items:flex-end;gap:4px;
+  height:100%;
+}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.chart-bar{
+  width:100%;border-radius:4px 4px 0 0;
+  min-height:4px;transition:height 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+.chart-bar-label{font-size:8px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+/* ALERT BOX */
+.alert{
+  border-radius:10px;padding:14px 16px;
+  margin:0 16px 14px;
+  display:flex;gap:12px;align-items:flex-start;
+  font-size:12px;line-height:1.6;
+}
+.alert-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.alert.warning{background:rgba(255,140,66,0.08);border:1px solid rgba(255,140,66,0.2);color:var(--muted2);}
+.alert.warning strong{color:var(--orange);}
+.alert.info{background:rgba(56,182,255,0.08);border:1px solid rgba(56,182,255,0.2);color:var(--muted2);}
+.alert.info strong{color:var(--blue);}
+
+/* WEEK SELECTOR */
+.day-tabs{
+  display:flex;gap:6px;overflow-x:auto;
+  padding:0 16px 4px;margin-bottom:16px;
+  scrollbar-width:none;
+}
+.day-tabs::-webkit-scrollbar{display:none;}
+.day-tab{
+  flex-shrink:0;
+  padding:8px 14px;border-radius:20px;
+  border:1px solid var(--border);
+  background:var(--card);
+  font-size:12px;font-weight:600;
+  color:var(--muted);cursor:pointer;
+  transition:all 0.2s;
+  font-family:'Outfit',sans-serif;
+}
+.day-tab.active{
+  background:var(--lime);color:#0a0f08;border-color:var(--lime);
+}
+.day-tab.rest{color:var(--muted);font-style:italic;}
+
+/* TOAST */
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:var(--lime);color:#0a0f08;
+  padding:12px 24px;border-radius:30px;
+  font-weight:700;font-size:13px;letter-spacing:0.3px;
+  z-index:999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(6px);z-index:200;
+  display:none;align-items:flex-end;justify-content:center;
+  padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px 20px 16px 16px;
+  width:100%;max-width:500px;
+  padding:24px 20px 20px;
+  animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:28px;letter-spacing:1px;
+  margin-bottom:18px;color:#fff;
+}
+.modal-close{
+  float:right;background:var(--border);border:none;
+  color:var(--muted);width:30px;height:30px;
+  border-radius:50%;cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* DELETE BTN */
+.delete-btn{
+  background:none;border:none;color:var(--muted);
+  cursor:pointer;font-size:16px;padding:4px;
+  transition:color 0.2s;
+}
+.delete-btn:hover{color:var(--red);}
+
+/* EMPTY STATE */
+.empty{
+  text-align:center;padding:40px 20px;
+  color:var(--muted);
+}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty p{font-size:13px;line-height:1.7;}
+
+/* BAND KEY */
+.band-key{
+  display:flex;flex-wrap:wrap;gap:6px;
+  padding:12px 16px;
+  background:var(--card);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  margin-bottom:14px;
+}
+.band-k{
+  display:flex;align-items:center;gap:5px;
+  font-size:10px;color:var(--muted2);
+}
+.band-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+
+/* RESPONSIVE */
+@media(min-width:600px){
+  .stat-grid{grid-template-columns:repeat(4,1fr);}
+  .card,.alert{margin-left:auto;margin-right:auto;max-width:560px;}
+  .stat-grid,.day-tabs,.section-div,.band-key{max-width:560px;margin-left:auto;margin-right:auto;}
+  .header{text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">✓ Guardado</div>
+
+<!-- MODAL REGISTRO SESION -->
+<div class="modal-overlay" id="sessionModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('sessionModal')">✕</button>
+    <div class="modal-title">REGISTRAR SESIÓN</div>
+    <div class="input-group">
+      <div class="input-label">Fecha</div>
+      <input type="date" id="sess-date">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Tipo de actividad</div>
+      <select id="sess-type">
+        <option>Día A – Empuje (Pecho / Hombros / Tríceps)</option>
+        <option>Día B – Tirón (Espalda / Bíceps)</option>
+        <option>Día C – Piernas / Glúteos</option>
+        <option>Fútbol</option>
+        <option>Bicicleta MTB</option>
+        <option>Caminata</option>
+        <option>Otro</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Calorías quemadas (del reloj)</div>
+      <input type="number" id="sess-cal" placeholder="ej: 420" min="0" max="2000">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Duración (minutos)</div>
+      <input type="number" id="sess-min" placeholder="ej: 55" min="1" max="300">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Nota opcional</div>
+      <input type="text" id="sess-note" placeholder="Cómo te sentiste, qué mejoró...">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveSession()" style="margin-top:4px;">GUARDAR SESIÓN</button>
+  </div>
+</div>
+
+<!-- MODAL PESO -->
+<div class="modal-overlay" id="weightModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('weightModal')">✕</button>
+    <div class="modal-title">REGISTRAR PESO</div>
+    <div class="input-group">
+      <div class="input-label">Fecha</div>
+      <input type="date" id="w-date">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Peso (kg)</div>
+      <input type="number" id="w-kg" placeholder="ej: 89.2" step="0.1" min="40" max="200">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Hora del día</div>
+      <select id="w-time">
+        <option>Mañana en ayunas (recomendado)</option>
+        <option>Mediodía</option>
+        <option>Noche</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveWeight()" style="margin-top:4px;">GUARDAR PESO</button>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE: INICIO ═══════════ -->
+<div id="page-home" class="page active">
+  <div class="header">
+    <div class="header-label">Panel Principal</div>
+    <h1>BAND<span>FIT</span></h1>
+    <div class="header-sub" id="home-greeting">Tu entrenamiento de hoy</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stat-grid">
+    <div class="stat-card lime">
+      <div class="stat-label">Peso actual</div>
+      <div class="stat-val lime" id="stat-peso">89<span class="stat-unit">kg</span></div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Meta de peso</div>
+      <div class="stat-val red">80–84<span class="stat-unit">kg</span></div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Cal. esta semana</div>
+      <div class="stat-val blue" id="stat-cal-week">–<span class="stat-unit">kcal</span></div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Sesiones semana</div>
+      <div class="stat-val orange" id="stat-sess-week">0<span class="stat-unit">/3</span></div>
+    </div>
+  </div>
+
+  <!-- PROGRESO PESO -->
+  <div class="card">
+    <div class="card-title"><span style="background:var(--lime)"></span>Progreso hacia el objetivo</div>
+    <div class="progress-wrap">
+      <div class="progress-label-row">
+        <span>Inicio: <strong id="prog-start">89 kg</strong></span>
+        <span id="prog-pct">–%</span>
+        <span>Meta: <strong>80 kg</strong></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-bar" style="width:0%;background:linear-gradient(90deg,var(--lime),var(--green))"></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--muted2)">
+        Faltan <strong id="prog-faltan" style="color:var(--text)">– kg</strong> para llegar a 80 kg
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCIONES RÁPIDAS -->
+  <div class="card">
+    <div class="card-title"><span style="background:var(--orange)"></span>Registro rápido</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-primary" style="flex:1;min-width:140px;" onclick="openModal('sessionModal')">
+        ⚡ Registrar sesión
+      </button>
+      <button class="btn btn-ghost" style="flex:1;min-width:140px;" onclick="openModal('weightModal')">
+        ⚖️ Registrar peso
+      </button>
+    </div>
+  </div>
+
+  <!-- ALERTA RODILLA / PIE -->
+  <div class="alert warning">
+    <div class="alert-icon">⚠️</div>
+    <div><strong>Atención – Rodilla y pies:</strong> Tus ejercicios están adaptados para tu operación de rodilla derecha, espolones y fascitis plantar. Evitá saltos de impacto alto. Preferí siempre superficies blandas (colchoneta).</div>
+  </div>
+
+  <!-- GRAFICO SEMANAL -->
+  <div class="card">
+    <div class="card-title"><span style="background:var(--blue)"></span>Calorías últimos 7 días</div>
+    <div class="chart-wrap" id="home-chart">
+      <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px;">Sin datos aún</div>
+    </div>
+  </div>
+
+  <!-- PROXIMA SESION -->
+  <div class="card" id="next-session-card">
+    <div class="card-title"><span style="background:var(--purple)"></span>Próxima sesión sugerida</div>
+    <div id="next-session-content" style="font-size:14px;color:var(--muted2);">Cargando...</div>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE: RUTINA ═══════════ -->
+<div id="page-rutina" class="page">
+  <div class="header">
+    <div class="header-label">Tu programa semanal</div>
+    <h1>RUTI<span>NA</span></h1>
+    <div class="header-sub">Bandas elásticas · Adaptada a tu cuerpo</div>
+  </div>
+
+  <div class="band-key">
+    <strong style="font-size:10px;color:var(--text);width:100%;margin-bottom:4px;">GUÍA DE BANDAS:</strong>
+    <div class="band-k"><div class="band-dot" style="background:#f5d020"></div>Amarilla – Liviana</div>
+    <div class="band-k"><div class="band-dot" style="background:#e84040"></div>Roja – Media</div>
+    <div class="band-k"><div class="band-dot" style="background:#8855ff"></div>Violeta – Media-fuerte</div>
+    <div class="band-k"><div class="band-dot" style="background:#444"></div>Negra – Fuerte</div>
+    <div class="band-k"><div class="band-dot" style="background:#2a8a4a"></div>Verde – Muy fuerte</div>
+  </div>
+
+  <div class="day-tabs" id="day-tabs">
+    <button class="day-tab active" onclick="showDay(0,this)">Día A</button>
+    <button class="day-tab" onclick="showDay(1,this)">Día B</button>
+    <button class="day-tab" onclick="showDay(2,this)">Día C</button>
+    <button class="day-tab rest" onclick="showDay(3,this)">⚽ Fútbol</button>
+    <button class="day-tab rest" onclick="showDay(4,this)">🚴 Bici</button>
+    <button class="day-tab rest" onclick="showDay(5,this)">Descanso</button>
+  </div>
+
+  <div id="day-content"></div>
+
+  <div class="alert info" style="margin-top:8px;">
+    <div class="alert-icon">💡</div>
+    <div><strong>Marcá ejercicios completados</strong> tocando cada uno. Al terminar la sesión, registrala en "Registro rápido" del panel principal.</div>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE: HISTORIAL ═══════════ -->
+<div id="page-hist" class="page">
+  <div class="header">
+    <div class="header-label">Tu progreso</div>
+    <h1>HISTO<span>RIAL</span></h1>
+    <div class="header-sub">Sesiones y evolución de peso</div>
+  </div>
+
+  <!-- RESUMEN TOTAL -->
+  <div class="stat-grid" id="hist-totals">
+    <div class="stat-card lime">
+      <div class="stat-label">Sesiones totales</div>
+      <div class="stat-val lime" id="ht-sess">0</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Kcal totales</div>
+      <div class="stat-val blue" id="ht-cal">0</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Mejor semana</div>
+      <div class="stat-val" id="ht-best" style="color:var(--green)">–</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Peso perdido</div>
+      <div class="stat-val orange" id="ht-lost">– <span class="stat-unit">kg</span></div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL PESO -->
+  <div class="section-div">
+    <div class="section-div-label">⚖️ Peso</div>
+    <div class="section-div-line"></div>
+    <button class="btn btn-ghost btn-sm" onclick="openModal('weightModal')">+ Agregar</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div id="weight-list"></div>
+  </div>
+
+  <!-- HISTORIAL SESIONES -->
+  <div class="section-div" style="margin-top:24px;">
+    <div class="section-div-label">⚡ Sesiones</div>
+    <div class="section-div-line"></div>
+    <button class="btn btn-ghost btn-sm" onclick="openModal('sessionModal')">+ Agregar</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div id="session-list"></div>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE: PERFIL ═══════════ -->
+<div id="page-perfil" class="page">
+  <div class="header">
+    <div class="header-label">Tu perfil</div>
+    <h1>PERFI<span>L</span></h1>
+    <div class="header-sub">Datos personales y objetivos</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span style="background:var(--lime)"></span>Datos físicos</div>
+    <div class="input-group">
+      <div class="input-label">Nombre</div>
+      <input type="text" id="p-name" placeholder="Tu nombre">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Peso inicial (kg)</div>
+      <input type="number" id="p-start-weight" value="89" step="0.1">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Peso meta mínimo (kg)</div>
+      <input type="number" id="p-goal-min" value="80" step="0.1">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Peso meta máximo (kg)</div>
+      <input type="number" id="p-goal-max" value="84" step="0.1">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveProfile()">GUARDAR PERFIL</button>
+  </div>
+
+  <div class="alert warning">
+    <div class="alert-icon">🦵</div>
+    <div><strong>Condiciones físicas activas:</strong><br>
+    • Operación de rodilla derecha – sin saltos de alto impacto<br>
+    • Espolones calcáneos bilaterales – superficies blandas<br>
+    • Fascitis plantar en tratamiento – evitar carrera prolongada</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span style="background:var(--red)"></span>Datos de la app</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.8;">
+      Todos los datos se guardan <strong style="color:var(--text)">localmente en este dispositivo</strong>. No se envía nada a internet. Para usarla en otro dispositivo, guardá este archivo HTML.
+    </div>
+    <button class="btn btn-danger btn-full btn-sm" onclick="clearAll()">🗑️ Borrar todos los datos</button>
+  </div>
+
+  <!-- IMC -->
+  <div class="card">
+    <div class="card-title"><span style="background:var(--blue)"></span>IMC y referencia</div>
+    <div id="imc-content" style="font-size:13px;line-height:1.8;color:var(--muted2);"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('home',this)"><div class="nav-icon">🏠</div>Inicio</button>
+  <button class="nav-btn" onclick="showPage('rutina',this)"><div class="nav-icon">💪</div>Rutina</button>
+  <button class="nav-btn" onclick="showPage('hist',this)"><div class="nav-icon">📊</div>Historial</button>
+  <button class="nav-btn" onclick="showPage('perfil',this)"><div class="nav-icon">👤</div>Perfil</button>
+</nav>
+
+<script>
+// ══════════════════════════════════
+// DATA
+// ══════════════════════════════════
+const DB = {
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v));},
+};
+
+function getSessions(){return DB.get('sessions')||[];}
+function getWeights(){return DB.get('weights')||[];}
+function getProfile(){return DB.get('profile')||{name:'',startWeight:89,goalMin:80,goalMax:84};}
+
+// ══════════════════════════════════
+// RUTINA DATA
+// ══════════════════════════════════
+const DAYS = [
+  {
+    id:'A', name:'DÍA A — EMPUJE', sub:'Pecho · Hombros · Tríceps · Core',
+    duration:'55–65 min', badge:'lime', badgeLabel:'Empuje',
+    note:'Sin saltos. Usá colchoneta para ejercicios en el suelo.',
+    warmup:[
+      {n:'Marcha en el lugar (rodillas moderadas)',d:'Sin impacto – apto rodilla/talón',s:'3 min',band:'',color:''},
+      {n:'Rotaciones de hombros con banda amarilla',d:'Band pull-apart horizontal',s:'3×15',band:'🟡 Amarilla',color:'#f5d020'},
+      {n:'Rotaciones de torso con brazos extendidos',d:'Movilidad de columna',s:'1 min',band:'',color:''},
+    ],
+    blocks:[
+      {title:'PECHO & HOMBROS',exercises:[
+        {n:'Flexiones de pecho estándar',d:'Manos a ancho de hombros – pies en colchoneta',s:'4×10-15',band:'Calistenia',color:'#ff4545'},
+        {n:'Press de pecho con banda (puerta alta)',d:'Banda violeta – empuje horizontal sentado o de pie',s:'4×12',band:'🟣 Violeta',color:'#8855ff'},
+        {n:'Flexiones inclinadas (manos elevadas)',d:'Manos en silla/escalón – pecho alto. Apto rodilla',s:'3×10-12',band:'Calistenia',color:'#ff4545'},
+        {n:'Press de hombros con banda (sentado)',d:'Banda roja – pisada bajo glúteos al sentarse',s:'3×12',band:'🔴 Roja',color:'#e84040'},
+        {n:'Elevaciones laterales con banda',d:'Banda amarilla – hombros medios',s:'3×15',band:'🟡 Amarilla',color:'#f5d020'},
+        {n:'Face pull con banda (puerta media)',d:'Banda amarilla/roja – hombros posteriores',s:'3×15',band:'🟡/🔴',color:'#f5d020'},
+      ]},
+      {title:'TRÍCEPS',exercises:[
+        {n:'Extensión de tríceps sobre cabeza',d:'Banda roja – anclaje en puerta alta. De pie o sentado',s:'4×15',band:'🔴 Roja',color:'#e84040'},
+        {n:'Flexiones diamante',d:'Calistenia – manos juntas. De rodillas si es necesario',s:'3×8-12',band:'Calistenia',color:'#ff4545'},
+        {n:'Patadas de tríceps con banda',d:'Banda amarilla – inclinado. Sin torsión de rodilla',s:'3×15',band:'🟡 Amarilla',color:'#f5d020'},
+      ]},
+      {title:'CORE (sin impacto)',exercises:[
+        {n:'Rueda abdominal',d:'Desde rodillas – controlado. No extiendas al dolor',s:'3×8-10',band:'Accesorio',color:'#a855f7'},
+        {n:'Pallof press con banda',d:'Banda roja – anclaje lateral. Anti-rotación de core',s:'3×12 c/lado',band:'🔴 Roja',color:'#e84040'},
+        {n:'Plancha frontal',d:'En colchoneta – codos y puntas de pie',s:'3×40 seg',band:'Calistenia',color:'#ff4545'},
+        {n:'Crunch con banda (puerta alta)',d:'Banda roja – flexión de tronco controlada',s:'3×15',band:'🔴 Roja',color:'#e84040'},
+      ]},
+    ]
+  },
+  {
+    id:'B', name:'DÍA B — TIRÓN', sub:'Espalda · Bíceps · Hombros posteriores',
+    duration:'55–65 min', badge:'blue', badgeLabel:'Tirón',
+    note:'Enfocate en el squeeze de espalda. Mantené la espalda neutra.',
+    warmup:[
+      {n:'Marcha en el lugar suave',d:'Activación cardio sin impacto',s:'2 min',band:'',color:''},
+      {n:'Band pull-apart horizontal',d:'Banda amarilla – romboides y trapecio medio',s:'3×15',band:'🟡 Amarilla',color:'#f5d020'},
+      {n:'Superman en colchoneta',d:'Extensión de espalda baja – activación',s:'2×12',band:'',color:''},
+    ],
+    blocks:[
+      {title:'ESPALDA & TIRÓN',exercises:[
+        {n:'Jalón al pecho con banda (puerta alta)',d:'Banda negra – simulando lat pulldown. Sentado en silla',s:'4×12',band:'⬛ Negra',color:'#555'},
+        {n:'Remo horizontal a dos manos',d:'Banda violeta – puerta media. De pie o sentado',s:'4×12',band:'🟣 Violeta',color:'#8855ff'},
+        {n:'Remo unilateral con banda',d:'Banda violeta – un brazo. Apoyo en silla para espalda',s:'3×12 c/lado',band:'🟣 Violeta',color:'#8855ff'},
+        {n:'Jalón polea baja (simulado)',d:'Banda verde – anclaje bajo. Sentado en suelo sobre colchoneta',s:'3×12',band:'🟢 Verde',color:'#2a8a4a'},
+        {n:'Superman bilateral',d:'Colchoneta – erector espinal. Clave para la espalda baja',s:'3×15',band:'Calistenia',color:'#ff4545'},
+      ]},
+      {title:'BÍCEPS',exercises:[
+        {n:'Curl de bíceps con banda (de pie)',d:'Banda roja – pisada bajo los pies. Codos fijos',s:'4×15',band:'🔴 Roja',color:'#e84040'},
+        {n:'Curl martillo con banda',d:'Banda amarilla/roja – agarre neutro. Braquial+bíceps',s:'3×12',band:'🟡/🔴',color:'#f5d020'},
+        {n:'Curl concentrado con banda (sentado)',d:'Banda roja – codo en muslo. Apto rodilla sentado',s:'3×12 c/lado',band:'🔴 Roja',color:'#e84040'},
+      ]},
+      {title:'CORE',exercises:[
+        {n:'Rueda abdominal',d:'Desde rodillas en colchoneta',s:'3×10',band:'Accesorio',color:'#a855f7'},
+        {n:'Plancha lateral',d:'Cada lado – en colchoneta',s:'3×30 seg',band:'Calistenia',color:'#ff4545'},
+        {n:'Dead bug en colchoneta',d:'Brazos y piernas opuestas – core profundo',s:'3×10 c/lado',band:'Calistenia',color:'#ff4545'},
+      ]},
+    ]
+  },
+  {
+    id:'C', name:'DÍA C — PIERNAS', sub:'Cuádriceps · Glúteos · Isquiotibiales',
+    duration:'60–70 min', badge:'orange', badgeLabel:'Piernas',
+    note:'⚠️ Rodilla derecha: evitá dolor. En sentadillas no pasés la rodilla de los pies. Talón firmemente en colchoneta.',
+    warmup:[
+      {n:'Marcha en colchoneta con elevación de rodillas',d:'Suave – activación sin impacto',s:'3 min',band:'',color:''},
+      {n:'Sentadillas sin peso (lentas)',d:'Profundidad cómoda. Talones en colchoneta',s:'2×12',band:'',color:''},
+      {n:'Monster walks con banda amarilla',d:'Banda en tobillos – glúteo medio. Pasos laterales',s:'2×12 pasos',band:'🟡 Amarilla',color:'#f5d020'},
+    ],
+    blocks:[
+      {title:'CUÁDRICEPS & GLÚTEOS',exercises:[
+        {n:'Sentadilla goblet con banda',d:'Banda verde/negra bajo pies. Talones elevados en colchoneta plegada si duelen',s:'4×15',band:'⬛/🟢',color:'#555'},
+        {n:'Hip thrust con banda',d:'Banda verde – espalda en colchoneta, pies planos. El mejor para glúteos',s:'4×15',band:'🟢 Verde',color:'#2a8a4a'},
+        {n:'Zancada estática (sin paso)',d:'Calistenia – mantené la posición. Sin impacto de rodilla',s:'3×12 c/lado',band:'Calistenia',color:'#ff4545'},
+        {n:'Sentadilla sumo con banda',d:'Banda negra – pies abiertos. Rodilla derecha NO hacia adentro',s:'4×12',band:'⬛ Negra',color:'#555'},
+        {n:'Puente de glúteos isométrico',d:'Colchoneta – mantener arriba 3 seg. Ideal posoperatorio',s:'3×15',band:'🔴 Roja',color:'#e84040'},
+      ]},
+      {title:'ISQUIOTIBIALES',exercises:[
+        {n:'Peso muerto rumano con banda (de pie)',d:'Banda negra – bisagra de cadera. Espalda neutra siempre',s:'4×12',band:'⬛ Negra',color:'#555'},
+        {n:'Curl femoral con banda (boca abajo)',d:'Banda roja – anclaje en puerta baja. Colchoneta',s:'3×15',band:'🔴 Roja',color:'#e84040'},
+        {n:'Abducción de cadera con banda',d:'Banda roja en tobillos – de pie. Glúteo medio',s:'3×15 c/lado',band:'🔴 Roja',color:'#e84040'},
+      ]},
+      {title:'FINISHER (sin saltos)',exercises:[
+        {n:'Flexiones de pecho (máximas en 40 seg)',d:'Calistenia – circuito',s:'40 seg',band:'Calistenia',color:'#ff4545'},
+        {n:'Remo con banda explosivo',d:'Banda violeta – tirá fuerte',s:'40 seg',band:'🟣 Violeta',color:'#8855ff'},
+        {n:'Hip thrust con banda (rápido)',d:'Banda roja – velocidad controlada',s:'40 seg',band:'🔴 Roja',color:'#e84040'},
+        {n:'Plancha + toque de hombros',d:'Core – sin rotación de cadera',s:'40 seg',band:'Calistenia',color:'#ff4545'},
+      ]},
+    ]
+  },
+  {
+    id:'FUT', name:'⚽ DÍA FÚTBOL', sub:'Cardio intensivo + piernas naturales',
+    duration:'60–90 min', badge:'green', badgeLabel:'Fútbol',
+    note:'El fútbol es tu cardio de alta intensidad. Registrá las calorías del reloj. Sin entreno de bandas este día.',
+    warmup:[],
+    blocks:[
+      {title:'RECOMENDACIONES',exercises:[
+        {n:'Vendaje o soporte en rodilla derecha',d:'Protección preventiva antes de jugar',s:'Siempre',band:'Obligatorio',color:'#ff8c42'},
+        {n:'Plantillas de descarga en ambos talones',d:'Para espolones y fascitis plantar',s:'Siempre',band:'Obligatorio',color:'#ff8c42'},
+        {n:'Calentamiento 10 min antes de jugar',d:'Marcha, rotaciones, sin sprints bruscos',s:'10 min',band:'',color:''},
+        {n:'Hielo en rodilla y talones post partido',d:'15 min cada zona – reducción de inflamación',s:'Post partido',band:'Recuperación',color:'#38b6ff'},
+        {n:'Registrá las calorías del reloj',d:'Tocá "Registrar sesión" al terminar',s:'Al finalizar',band:'',color:''},
+      ]},
+    ]
+  },
+  {
+    id:'BICI', name:'🚴 DÍA BICI MTB', sub:'Cardio de base + quema grasa',
+    duration:'60–90 min', badge:'green', badgeLabel:'Bici',
+    note:'Cardio zona 2 para quema de grasa. Podés conversar sin jadear. Ideal: sábados.',
+    warmup:[],
+    blocks:[
+      {title:'PROTOCOLO BICICLETA',exercises:[
+        {n:'Calentar 10 min en ritmo muy suave',d:'Antes de subir la intensidad',s:'10 min',band:'',color:''},
+        {n:'Ritmo zona 2 (podés hablar)',d:'FC: ~65-75% máx. Máxima quema de grasa',s:'40–70 min',band:'Objetivo',color:'#3ecf72'},
+        {n:'Enfriamiento 10 min suave',d:'Bajar intensidad gradualmente',s:'10 min',band:'',color:''},
+        {n:'Estiramiento de talón y gemelo',d:'Post bici – fascitis y espolones. 30 seg cada pie',s:'5 min',band:'Obligatorio',color:'#38b6ff'},
+        {n:'Registrá las calorías del reloj',d:'Tocá "Registrar sesión" al terminar',s:'Al finalizar',band:'',color:''},
+      ]},
+    ]
+  },
+  {
+    id:'REST', name:'😴 DESCANSO ACTIVO', sub:'Recuperación y movilidad',
+    duration:'20–30 min', badge:'purple', badgeLabel:'Descanso',
+    note:'El músculo crece en el descanso. Estos días son tan importantes como los entrenos.',
+    warmup:[],
+    blocks:[
+      {title:'RUTINA DE RECUPERACIÓN',exercises:[
+        {n:'Caminata suave (no en cemento duro)',d:'20 min en tierra o césped. Apto espolones y fascitis',s:'20 min',band:'Opcional',color:'#3ecf72'},
+        {n:'Estiramiento de cuádriceps',d:'De pie con apoyo. Ambas piernas',s:'2×30 seg',band:'',color:''},
+        {n:'Estiramiento de isquiotibiales',d:'Sentado en colchoneta – sin forzar rodilla',s:'2×30 seg',band:'',color:''},
+        {n:'Masaje de planta del pie con pelota',d:'Clave para fascitis plantar. Sentado, peso moderado',s:'3 min c/pie',band:'Terapéutico',color:'#38b6ff'},
+        {n:'Estiramiento de pantorrilla (fascitis)',d:'En pared – tobillo flexionado. Principal terapéutico',s:'3×30 seg',band:'Terapéutico',color:'#38b6ff'},
+      ]},
+    ]
+  },
+];
+
+// ══════════════════════════════════
+// NAV
+// ══════════════════════════════════
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='home') renderHome();
+  if(id==='hist') renderHist();
+  if(id==='rutina') showDay(0, document.querySelector('.day-tab'));
+  if(id==='perfil') renderPerfil();
+}
+
+// ══════════════════════════════════
+// MODAL
+// ══════════════════════════════════
+function openModal(id){
+  const d = new Date();
+  const ds = d.toISOString().slice(0,10);
+  if(id==='sessionModal') document.getElementById('sess-date').value=ds;
+  if(id==='weightModal') document.getElementById('w-date').value=ds;
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m) m.classList.remove('open');});
+});
+
+// ══════════════════════════════════
+// TOAST
+// ══════════════════════════════════
+function showToast(msg='✓ Guardado'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// ══════════════════════════════════
+// SAVE SESSION
+// ══════════════════════════════════
+function saveSession(){
+  const date = document.getElementById('sess-date').value;
+  const type = document.getElementById('sess-type').value;
+  const cal = parseFloat(document.getElementById('sess-cal').value)||0;
+  const min = parseInt(document.getElementById('sess-min').value)||0;
+  const note = document.getElementById('sess-note').value;
+  if(!date){alert('Elegí una fecha');return;}
+  const sessions = getSessions();
+  sessions.unshift({id:Date.now(),date,type,cal,min,note});
+  DB.set('sessions',sessions);
+  document.getElementById('sess-cal').value='';
+  document.getElementById('sess-min').value='';
+  document.getElementById('sess-note').value='';
+  closeModal('sessionModal');
+  showToast('✓ Sesión guardada');
+  renderHome();
+}
+
+// ══════════════════════════════════
+// SAVE WEIGHT
+// ══════════════════════════════════
+function saveWeight(){
+  const date = document.getElementById('w-date').value;
+  const kg = parseFloat(document.getElementById('w-kg').value);
+  const time = document.getElementById('w-time').value;
+  if(!date||!kg){alert('Completá los datos');return;}
+  const weights = getWeights();
+  weights.unshift({id:Date.now(),date,kg,time});
+  DB.set('weights',weights);
+  document.getElementById('w-kg').value='';
+  closeModal('weightModal');
+  showToast('✓ Peso guardado');
+  renderHome();
+}
+
+// ══════════════════════════════════
+// DELETE
+// ══════════════════════════════════
+function deleteSession(id){
+  if(!confirm('¿Eliminar esta sesión?'))return;
+  DB.set('sessions',getSessions().filter(s=>s.id!==id));
+  renderHist(); renderHome();
+}
+function deleteWeight(id){
+  if(!confirm('¿Eliminar este registro?'))return;
+  DB.set('weights',getWeights().filter(w=>w.id!==id));
+  renderHist(); renderHome();
+}
+
+// ══════════════════════════════════
+// SAVE PROFILE
+// ══════════════════════════════════
+function saveProfile(){
+  DB.set('profile',{
+    name: document.getElementById('p-name').value,
+    startWeight: parseFloat(document.getElementById('p-start-weight').value)||89,
+    goalMin: parseFloat(document.getElementById('p-goal-min').value)||80,
+    goalMax: parseFloat(document.getElementById('p-goal-max').value)||84,
+  });
+  showToast('✓ Perfil guardado');
+  renderHome();
+}
+function clearAll(){
+  if(!confirm('¿Borrar TODOS los datos? No se puede deshacer.'))return;
+  localStorage.clear();
+  showToast('Datos eliminados');
+  renderHome(); renderHist(); renderPerfil();
+}
+
+// ══════════════════════════════════
+// RENDER HOME
+// ══════════════════════════════════
+function renderHome(){
+  const profile = getProfile();
+  const weights = getWeights();
+  const sessions = getSessions();
+
+  // Greeting
+  const h = new Date().getHours();
+  const gr = h<12?'Buenos días':'h<18'?'Buenas tardes':'Buenas noches';
+  document.getElementById('home-greeting').textContent = profile.name ? `Hola, ${profile.name}` : 'Tu entrenamiento de hoy';
+
+  // Peso actual
+  const lastW = weights[0];
+  const currW = lastW ? lastW.kg : profile.startWeight;
+  document.getElementById('stat-peso').innerHTML = `${currW}<span class="stat-unit">kg</span>`;
+
+  // Progreso
+  const start = profile.startWeight;
+  const goal = profile.goalMin;
+  const total = start - goal;
+  const done = Math.max(0, start - currW);
+  const pct = total > 0 ? Math.min(100, Math.round(done/total*100)) : 0;
+  document.getElementById('prog-bar').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-start').textContent = start+' kg';
+  document.getElementById('prog-faltan').textContent = Math.max(0,(currW-goal).toFixed(1))+' kg';
+
+  // Semana actual
+  const now = new Date();
+  const monday = new Date(now); monday.setDate(now.getDate()-now.getDay()+1); monday.setHours(0,0,0,0);
+  const sunday = new Date(monday); sunday.setDate(monday.getDate()+6); sunday.setHours(23,59,59,999);
+  const weekSess = sessions.filter(s=>{const d=new Date(s.date);return d>=monday&&d<=sunday;});
+  document.getElementById('stat-sess-week').innerHTML = `${weekSess.length}<span class="stat-unit">/3</span>`;
+  const weekCal = weekSess.reduce((a,s)=>a+s.cal,0);
+  document.getElementById('stat-cal-week').innerHTML = weekCal>0?`${weekCal}<span class="stat-unit">kcal</span>`:`–<span class="stat-unit">kcal</span>`;
+
+  // Chart 7 días
+  renderMiniChart();
+
+  // Próxima sesión
+  const lastTypes = sessions.slice(0,3).map(s=>s.type);
+  let next = 'DÍA A — EMPUJE';
+  if(lastTypes[0]?.includes('A')) next='Día B – Tirón (Espalda / Bíceps)';
+  else if(lastTypes[0]?.includes('B')) next='Día C – Piernas / Glúteos';
+  else if(lastTypes[0]?.includes('C')) next='Día A – Empuje (Pecho / Hombros / Tríceps)';
+  document.getElementById('next-session-content').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="font-size:32px;">💪</div>
+      <div>
+        <div style="font-weight:600;font-size:15px;color:var(--text);">${next}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px;">Tocá "Rutina" en el menú para ver los ejercicios</div>
+      </div>
+    </div>`;
+}
+
+function renderMiniChart(){
+  const sessions = getSessions();
+  const days = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  const today = new Date();
+  const data = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(today); d.setDate(today.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    const cal = sessions.filter(s=>s.date===ds).reduce((a,s)=>a+s.cal,0);
+    data.push({day:days[d.getDay()===0?6:d.getDay()-1], cal});
+  }
+  const max = Math.max(...data.map(d=>d.cal), 100);
+  if(data.every(d=>d.cal===0)){
+    document.getElementById('home-chart').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:13px;">Sin sesiones aún esta semana</div>';
+    return;
+  }
+  const bars = data.map(d=>`
+    <div class="chart-bar-wrap">
+      <div class="chart-bar" style="height:${Math.max(4,d.cal/max*100)}%;background:${d.cal>0?'var(--lime)':'var(--border)'}"></div>
+      <div class="chart-bar-label">${d.day}</div>
+    </div>`).join('');
+  document.getElementById('home-chart').innerHTML=`<div class="chart-bars">${bars}</div>`;
+}
+
+// ══════════════════════════════════
+// RENDER RUTINA
+// ══════════════════════════════════
+function showDay(idx, btn){
+  document.querySelectorAll('.day-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const day = DAYS[idx];
+  const badgeColors = {lime:'badge-lime',blue:'badge-blue',orange:'badge-orange',green:'badge-green',purple:'badge-purple'};
+  let html = `
+    <div style="padding:0 16px 14px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+        <span class="badge ${badgeColors[day.badge]||'badge-lime'}">${day.badgeLabel}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);">⏱ ${day.duration}</span>
+      </div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;color:#fff;">${day.name}</div>
+      <div style="font-size:13px;color:var(--muted2);">${day.sub}</div>
+    </div>`;
+
+  if(day.note){
+    const isWarning = day.note.includes('⚠️');
+    html += `<div class="alert ${isWarning?'warning':'info'}" style="margin-bottom:14px;">
+      <div class="alert-icon">${isWarning?'⚠️':'💡'}</div>
+      <div>${day.note}</div>
+    </div>`;
+  }
+
+  if(day.warmup.length){
+    html += `<div class="section-div"><div class="section-div-label">🔥 Calentamiento</div><div class="section-div-line"></div></div>`;
+    html += `<div style="margin:0 16px 16px;">`;
+    day.warmup.forEach((ex,i)=>{
+      html += renderExItem(ex, `w-${idx}-${i}`);
+    });
+    html += `</div>`;
+  }
+
+  day.blocks.forEach((block,bi)=>{
+    html += `<div class="section-div"><div class="section-div-label">💪 ${block.title}</div><div class="section-div-line"></div></div>`;
+    html += `<div style="margin:0 16px 16px;">`;
+    block.exercises.forEach((ex,ei)=>{
+      html += renderExItem(ex, `b-${idx}-${bi}-${ei}`);
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('day-content').innerHTML = html;
+}
+
+function renderExItem(ex, key){
+  return `<div class="ex-item" id="ex-${key}" onclick="toggleEx('${key}')">
+    <div class="ex-check" id="chk-${key}">✓</div>
+    <div class="ex-info">
+      <div class="ex-name">${ex.n}</div>
+      <div class="ex-detail">${ex.d}</div>
+      ${ex.band?`<span class="ex-band" style="background:${ex.color}22;color:${ex.color||'var(--muted2)'};">${ex.band}</span>`:''}
+    </div>
+    <div class="ex-sets">${ex.s}</div>
+  </div>`;
+}
+
+function toggleEx(key){
+  const el = document.getElementById('ex-'+key);
+  el.classList.toggle('done');
+}
+
+// ══════════════════════════════════
+// RENDER HISTORIAL
+// ══════════════════════════════════
+function renderHist(){
+  const sessions = getSessions();
+  const weights = getWeights();
+
+  // Totales
+  document.getElementById('ht-sess').textContent = sessions.length;
+  document.getElementById('ht-cal').textContent = sessions.reduce((a,s)=>a+s.cal,0).toLocaleString();
+
+  // Mejor semana
+  let best = 0;
+  sessions.forEach(s=>{ if(s.cal>best) best=s.cal; });
+  document.getElementById('ht-best').innerHTML = best>0?`${best}<span class="stat-unit" style="font-size:12px;">kcal</span>`:'–';
+
+  // Peso perdido
+  if(weights.length>=2){
+    const first = weights[weights.length-1].kg;
+    const last = weights[0].kg;
+    const lost = (first-last).toFixed(1);
+    document.getElementById('ht-lost').innerHTML = `${lost}<span class="stat-unit">kg</span>`;
+  } else {
+    document.getElementById('ht-lost').innerHTML = `–<span class="stat-unit">kg</span>`;
+  }
+
+  // Peso list
+  const wList = document.getElementById('weight-list');
+  if(!weights.length){
+    wList.innerHTML=`<div class="empty"><div class="empty-icon">⚖️</div><p>No hay registros de peso aún.<br>Pesate por las mañanas en ayunas.</p></div>`;
+  } else {
+    wList.innerHTML = weights.slice(0,20).map(w=>{
+      const d = new Date(w.date+'T12:00:00');
+      const dayNames=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      return `<div class="hist-item">
+        <div class="hist-date">${dayNames[d.getDay()]}<br>${w.date.slice(8,10)}/${w.date.slice(5,7)}</div>
+        <div class="hist-data">
+          <div class="hist-title">Registro de peso</div>
+          <div class="hist-sub">${w.time}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="hist-val" style="color:var(--lime)">${w.kg} kg</div>
+          <button class="delete-btn" onclick="deleteWeight(${w.id})">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Session list
+  const sList = document.getElementById('session-list');
+  if(!sessions.length){
+    sList.innerHTML=`<div class="empty"><div class="empty-icon">⚡</div><p>No hay sesiones registradas.<br>Empezá tu primera sesión hoy.</p></div>`;
+  } else {
+    sList.innerHTML = sessions.slice(0,30).map(s=>{
+      const d = new Date(s.date+'T12:00:00');
+      const dayNames=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+      const typeShort = s.type.includes('A')?'Día A':s.type.includes('B')?'Día B':s.type.includes('C')?'Día C':s.type.slice(0,15);
+      return `<div class="hist-item">
+        <div class="hist-date">${dayNames[d.getDay()]}<br>${s.date.slice(8,10)}/${s.date.slice(5,7)}</div>
+        <div class="hist-data">
+          <div class="hist-title">${s.type.length>30?s.type.slice(0,28)+'…':s.type}</div>
+          <div class="hist-sub">${s.min?s.min+' min · ':''} ${s.note||''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="hist-val" style="color:${s.cal>500?'var(--orange)':s.cal>0?'var(--lime)':'var(--muted)'}">${s.cal?s.cal+' kcal':'–'}</div>
+          <button class="delete-btn" onclick="deleteSession(${s.id})">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════
+// RENDER PERFIL
+// ══════════════════════════════════
+function renderPerfil(){
+  const p = getProfile();
+  document.getElementById('p-name').value = p.name||'';
+  document.getElementById('p-start-weight').value = p.startWeight||89;
+  document.getElementById('p-goal-min').value = p.goalMin||80;
+  document.getElementById('p-goal-max').value = p.goalMax||84;
+
+  // IMC
+  const w = getWeights()[0]?.kg || p.startWeight;
+  const h = 1.73;
+  const imc = (w/(h*h)).toFixed(1);
+  const imcIdeal = (22*(h*h)).toFixed(1);
+  let imcLabel = imc<18.5?'Bajo peso':imc<25?'Normal':imc<30?'Sobrepeso':'Obesidad grado I';
+  document.getElementById('imc-content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+      <span>IMC actual</span>
+      <strong style="color:var(--orange);">${imc} – ${imcLabel}</strong>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+      <span>IMC objetivo (80 kg)</span>
+      <strong style="color:var(--lime);">${(80/(h*h)).toFixed(1)} – Normal</strong>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+      <span>Peso ideal (IMC 22)</span>
+      <strong style="color:var(--text);">${imcIdeal} kg</strong>
+    </div>
+    <div style="display:flex;justify-content:space-between;">
+      <span>Altura registrada</span>
+      <strong style="color:var(--text);">1.73 m</strong>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  // Inicializar fecha de hoy en inputs
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('sess-date').value = today;
+  document.getElementById('w-date').value = today;
+  renderHome();
+  showDay(0, document.querySelector('.day-tab'));
+});
+</script>
+</body>
+</html>
