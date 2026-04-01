@@ -372,6 +372,23 @@ select option{background:var(--card2);}
   .header{text-align:center;}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* LOGIN BANDFIT */
+#login-screen{display:none;position:fixed;inset:0;z-index:9000;background:#080c10;align-items:center;justify-content:center;padding:20px;}
+#login-screen.visible{display:flex;}
+.login-box{background:#0e1319;border:1px solid #1e2835;border-radius:16px;padding:40px 36px 36px;width:100%;max-width:380px;box-shadow:0 8px 48px rgba(0,0,0,.7);}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;color:#fff;text-align:center;line-height:1;}
+.login-logo span{color:#c8ff00;}
+.login-sub{text-align:center;font-size:11px;color:#5a6880;letter-spacing:3px;text-transform:uppercase;margin:8px 0 32px;}
+.login-field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.login-field label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#5a6880;}
+.login-field input{background:#131920;border:1px solid #1e2835;border-radius:8px;padding:12px 14px;color:#e8edf5;font-family:'Outfit',sans-serif;font-size:15px;outline:none;transition:border-color .15s;width:100%;}
+.login-field input:focus{border-color:#c8ff00;}
+.login-btn-main{width:100%;background:#c8ff00;color:#080c10;border:none;border-radius:8px;padding:13px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;letter-spacing:1px;transition:background .15s;}
+.login-btn-main:hover{background:#a8d800;}
+.login-err{color:#ff4545;font-size:12px;text-align:center;margin-top:10px;min-height:18px;}
+</style>
 </head>
 <body>
 
@@ -440,6 +457,26 @@ select option{background:var(--card2);}
 </div>
 
 <!-- ═══════════ PAGE: INICIO ═══════════ -->
+<!-- LOGIN -->
+<div id="login-screen" class="visible">
+  <div class="login-box">
+    <div class="login-logo">BAND<span>FIT</span></div>
+    <div class="login-sub">Tu entrenamiento personal</div>
+    <div class="login-field">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="deblasiisluis@gmail.com" value="deblasiisluis@gmail.com">
+    </div>
+    <div class="login-field">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn-main" onclick="doLogin()">INGRESAR</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<div id="main-app" style="display:none">
+
 <div id="page-home" class="page active">
   <div class="header">
     <div class="header-label">Panel Principal</div>
@@ -642,8 +679,9 @@ select option{background:var(--card2);}
   <div class="card">
     <div class="card-title"><span style="background:var(--red)"></span>Datos de la app</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.8;">
-      Todos los datos se guardan <strong style="color:var(--text)">localmente en este dispositivo</strong>. No se envía nada a internet. Para usarla en otro dispositivo, guardá este archivo HTML.
+      Los datos se sincronizan automáticamente en la nube. Podés acceder desde cualquier dispositivo con tu usuario y contraseña.
     </div>
+    <button class="btn btn-full btn-sm" style="background:rgba(200,255,0,.1);color:#c8ff00;border:1px solid rgba(200,255,0,.2);border-radius:8px;padding:10px;font-weight:600;letter-spacing:1px;margin-bottom:10px;" onclick="doLogout()">🚪 CERRAR SESIÓN</button>
     <button class="btn btn-danger btn-full btn-sm" onclick="clearAll()">🗑️ Borrar todos los datos</button>
   </div>
 
@@ -661,14 +699,124 @@ select option{background:var(--card2);}
   <button class="nav-btn" onclick="showPage('hist',this)"><div class="nav-icon">📊</div>Historial</button>
   <button class="nav-btn" onclick="showPage('perfil',this)"><div class="nav-icon">👤</div>Perfil</button>
 </nav>
+</div><!-- /main-app -->
 
 <script>
+// ══════════════════════════════════
+// SUPABASE + AUTH
+// ══════════════════════════════════
+const SUPA_URL = 'https://ggcomxofltwuuobamolx.supabase.co';
+const SUPA_KEY = 'sb_publishable_knPq6RaUpDgENC6FVV94eQ_dnOzHwpp';
+const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+const DOC_ID = 'bandfit-deblassiis';
+let _saveTimer = null;
+
+async function doLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  const errEl = document.getElementById('login-err');
+  const btn   = document.querySelector('.login-btn-main');
+  errEl.textContent = ''; btn.textContent = 'INGRESANDO...'; btn.disabled = true;
+  try {
+    const {data, error} = await supa.auth.signInWithPassword({email, password: pass});
+    if(error) throw error;
+    showApp();
+  } catch(e) {
+    errEl.textContent = 'Email o contraseña incorrectos.';
+    btn.textContent = 'INGRESAR'; btn.disabled = false;
+  }
+}
+
+async function doLogout(){
+  if(!confirm('¿Cerrar sesión?')) return;
+  await supa.auth.signOut();
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('login-screen').classList.add('visible');
+  document.getElementById('login-pass').value = '';
+}
+
+function showApp(){
+  document.getElementById('login-screen').classList.remove('visible');
+  document.getElementById('main-app').style.display = 'block';
+  loadFromSupabase();
+}
+
+async function checkSession(){
+  const {data:{session}} = await supa.auth.getSession();
+  if(session) showApp();
+}
+
+function showSync(msg, color){
+  let el = document.getElementById('sync-indicator');
+  if(!el){
+    el = document.createElement('div');
+    el.id = 'sync-indicator';
+    el.style.cssText = 'position:fixed;top:16px;right:16px;z-index:9999;padding:7px 14px;border-radius:8px;font-size:11px;font-weight:600;font-family:Outfit,sans-serif;transition:opacity .4s;letter-spacing:.5px;';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.background = color==='ok'?'rgba(62,207,114,.15)':color==='err'?'rgba(255,69,69,.15)':'rgba(200,255,0,.1)';
+  el.style.color = color==='ok'?'#3ecf72':color==='err'?'#ff4545':'#c8ff00';
+  el.style.border = '1px solid '+(color==='ok'?'rgba(62,207,114,.3)':color==='err'?'rgba(255,69,69,.3)':'rgba(200,255,0,.2)');
+  el.style.opacity = '1';
+  if(color==='ok') setTimeout(()=>{ el.style.opacity='0'; }, 2500);
+}
+
+async function loadFromSupabase(){
+  try {
+    showSync('⏳ Cargando...', 'sync');
+    const {data, error} = await supa.from('bandfit_data').select('*').eq('doc_id', DOC_ID).single();
+    if(error && error.code === 'PGRST116'){
+      const init = { sessions:[], weights:[], profile:{name:'',startWeight:89,goalMin:80,goalMax:84} };
+      await supa.from('bandfit_data').insert({doc_id: DOC_ID, data: JSON.stringify(init)});
+      showSync('✓ Listo', 'ok');
+    } else if(error){
+      throw error;
+    } else if(data){
+      const d = JSON.parse(data.data);
+      if(d.sessions) localStorage.setItem('sessions', JSON.stringify(d.sessions));
+      if(d.weights)  localStorage.setItem('weights',  JSON.stringify(d.weights));
+      if(d.profile)  localStorage.setItem('profile',  JSON.stringify(d.profile));
+      showSync('✓ Sincronizado', 'ok');
+    }
+  } catch(e){
+    console.warn('Supabase error, usando datos locales:', e);
+    showSync('⚠ Sin conexión — datos locales', 'err');
+  }
+  renderHome();
+  showDay(0, document.querySelector('.day-tab'));
+}
+
+function saveToSupabase(){
+  if(_saveTimer) clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(async ()=>{
+    try {
+      showSync('💾 Guardando...', 'sync');
+      const payload = {
+        sessions: getSessions(),
+        weights:  getWeights(),
+        profile:  getProfile(),
+      };
+      const {error} = await supa.from('bandfit_data').upsert({
+        doc_id: DOC_ID,
+        data: JSON.stringify(payload),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'doc_id' });
+      if(error) throw error;
+      showSync('✓ Guardado', 'ok');
+    } catch(e){
+      console.warn('Error guardando:', e);
+      showSync('⚠ Error al guardar', 'err');
+    }
+  }, 800);
+}
+
 // ══════════════════════════════════
 // DATA
 // ══════════════════════════════════
 const DB = {
   get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},
-  set(k,v){localStorage.setItem(k,JSON.stringify(v));},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v)); saveToSupabase();},
 };
 
 function getSessions(){return DB.get('sessions')||[];}
@@ -924,7 +1072,9 @@ function saveProfile(){
 }
 function clearAll(){
   if(!confirm('¿Borrar TODOS los datos? No se puede deshacer.'))return;
+  if(!confirm('Segunda confirmación: esto es irreversible. ¿Continuar?'))return;
   localStorage.clear();
+  saveToSupabase();
   showToast('Datos eliminados');
   renderHome(); renderHist(); renderPerfil();
 }
@@ -1186,12 +1336,10 @@ function renderPerfil(){
 // INIT
 // ══════════════════════════════════
 document.addEventListener('DOMContentLoaded',()=>{
-  // Inicializar fecha de hoy en inputs
   const today = new Date().toISOString().slice(0,10);
   document.getElementById('sess-date').value = today;
   document.getElementById('w-date').value = today;
-  renderHome();
-  showDay(0, document.querySelector('.day-tab'));
+  checkSession();
 });
 </script>
 </body>
